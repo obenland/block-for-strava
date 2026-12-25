@@ -31,11 +31,17 @@ function php( code: string ): string {
  * The block editor, as a user sees it.
  */
 class Editor {
+	/** Page that the editor runs in. */
 	readonly page: Page;
+	/** Frame with the content of the post. */
 	readonly canvas: FrameLocator;
+	/** Toolbar of the selected block. */
 	readonly toolbar: Locator;
+	/** Sidebar with the settings of the post and the selected block. */
 	readonly settings: Locator;
+	/** The Strava block. */
 	readonly block: Locator;
+	/** Embed that the Strava block shows. */
 	readonly preview: Locator;
 
 	/**
@@ -55,17 +61,6 @@ class Editor {
 	}
 
 	/**
-	 * Opens a post.
-	 *
-	 * @param postId Post ID.
-	 */
-	async open( postId: string ): Promise< void > {
-		await this.page.goto(
-			`/wp-admin/post.php?post=${ postId }&action=edit`
-		);
-	}
-
-	/**
 	 * Pastes text from the clipboard into the first line of an empty post.
 	 *
 	 * @param text Text to paste.
@@ -79,15 +74,6 @@ class Editor {
 			text
 		);
 		await this.page.keyboard.press( 'ControlOrMeta+v' );
-	}
-
-	/**
-	 * Clicks a button in the toolbar of the selected block.
-	 *
-	 * @param name Button label.
-	 */
-	async clickToolbarButton( name: string ): Promise< void > {
-		await this.toolbar.getByRole( 'button', { name, exact: true } ).click();
 	}
 
 	/**
@@ -114,6 +100,7 @@ interface WorkerFixtures {
 	author: StorageState;
 }
 
+/** Playwright's test, signed in and with what the tests need to work with posts. */
 export const test = base.extend< TestFixtures, WorkerFixtures >( {
 	// A user of the tests' own, who has already closed the editor's welcome guide.
 	author: [

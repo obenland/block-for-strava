@@ -24,7 +24,7 @@ test.describe( 'Adding a Strava block', () => {
 		editor,
 	} ) => {
 		const postId = createPost();
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
 		await page
@@ -87,7 +87,9 @@ test.describe( 'Adding a Strava block', () => {
 			editor,
 		} ) => {
 			const postId = createPost();
-			await editor.open( postId );
+			await page.goto(
+				`/wp-admin/post.php?post=${ postId }&action=edit`
+			);
 
 			await editor.pasteOnFirstLine( link );
 			await expect( editor.preview ).toHaveAttribute( 'src', src );
@@ -109,7 +111,7 @@ test.describe( 'Adding a Strava block', () => {
 		const src =
 			'https://strava-embeds.com/activity/333?token=NOT-A-REAL-TOKEN';
 		const postId = createPost();
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.pasteOnFirstLine(
 			'<div class="strava-embed-placeholder" data-embed-type="activity" data-embed-id="333" data-style="standard" data-from-embed="false" data-token="NOT-A-REAL-TOKEN"></div><script src="https://strava-embeds.com/embed.js"></script>'
@@ -129,7 +131,8 @@ test.describe( 'Adding a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		await editor.open( createPost() );
+		const postId = createPost();
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
 		await page.getByRole( 'searchbox', { name: 'Search' } ).fill( 'embed' );
@@ -157,7 +160,7 @@ test.describe( 'Adding a Strava block', () => {
 	} ) => {
 		const src = 'https://strava-embeds.com/segment/123';
 		const postId = createPost();
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.canvas
 			.getByRole( 'document', { name: 'Add default block' } )
@@ -165,7 +168,9 @@ test.describe( 'Adding a Strava block', () => {
 		await page.keyboard.type( 'https://www.strava.com/segments/123' );
 		// The toolbar is hidden while typing.
 		await page.keyboard.press( 'Escape' );
-		await editor.clickToolbarButton( 'Paragraph' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Paragraph', exact: true } )
+			.click();
 		await page
 			.getByRole( 'menu', { name: 'Paragraph' } )
 			.getByRole( 'menuitem', { name: 'Strava' } )
@@ -191,7 +196,7 @@ test.describe( 'Adding a Strava block', () => {
 				'<figcaption class="wp-element-caption">Our <em>old</em> route</figcaption></figure>\n' +
 				'<!-- /wp:embed -->'
 		);
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.canvas
 			.getByRole( 'document', { name: 'Block: Embed' } )
@@ -200,7 +205,9 @@ test.describe( 'Adding a Strava block', () => {
 			page.getByRole( 'button', { name: 'Save', exact: true } )
 		).toBeDisabled();
 
-		await editor.clickToolbarButton( 'Embed' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Embed', exact: true } )
+			.click();
 		await page
 			.getByRole( 'menu', { name: 'Embed' } )
 			.getByRole( 'menuitem', { name: 'Strava' } )
@@ -234,7 +241,7 @@ test.describe( 'Changing a Strava block', () => {
 		const postId = createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/666' } )
 		);
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await expect( editor.preview ).toHaveCSS( 'max-width', '600px' );
 
 		// Clicks the middle of the map, which has to select the block.
@@ -262,14 +269,14 @@ test.describe( 'Changing a Strava block', () => {
 	} );
 
 	test( 'segments don’t offer route options', async ( {
+		page,
 		createPost,
 		editor,
 	} ) => {
-		await editor.open(
-			createPost(
-				stravaBlock( { url: 'https://www.strava.com/segments/666' } )
-			)
+		const postId = createPost(
+			stravaBlock( { url: 'https://www.strava.com/segments/666' } )
 		);
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.block.click();
 
@@ -293,19 +300,23 @@ test.describe( 'Changing a Strava block', () => {
 			name: 'Sunday loop',
 		} );
 
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await editor.block.click();
-		await editor.clickToolbarButton( 'Add caption' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Add caption', exact: true } )
+			.click();
 		await page.keyboard.type( 'Sunday loop' );
 		await editor.save();
 		await page.goto( `/?p=${ postId }` );
 		await expect( publishedCaption ).toBeVisible();
 
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await editor.block
 			.getByRole( 'textbox', { name: 'Strava embed caption' } )
 			.click();
-		await editor.clickToolbarButton( 'Remove caption' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Remove caption', exact: true } )
+			.click();
 		await editor.save();
 		await page.goto( `/?p=${ postId }` );
 		await expect( page.getByTitle( 'Strava embed' ) ).toBeVisible();
@@ -320,10 +331,12 @@ test.describe( 'Changing a Strava block', () => {
 		const postId = createPost(
 			stravaBlock( { url: 'https://www.strava.com/segments/888' } )
 		);
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.block.click();
-		await editor.clickToolbarButton( 'Align block' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Align block', exact: true } )
+			.click();
 		await page.getByRole( 'menuitemradio', { name: 'Full width' } ).click();
 		await editor.settings
 			.getByRole( 'button', { name: 'Set custom value' } )
@@ -362,10 +375,12 @@ test.describe( 'Changing a Strava block', () => {
 		);
 		const url = editor.block.getByRole( 'textbox', { name: 'Embed URL' } );
 		const embed = editor.block.getByRole( 'button', { name: 'Embed' } );
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await editor.block.click();
 
-		await editor.clickToolbarButton( 'Edit URL' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Edit URL', exact: true } )
+			.click();
 		await expect( url ).toHaveValue(
 			'https://www.strava.com/activities/999'
 		);
@@ -376,7 +391,9 @@ test.describe( 'Changing a Strava block', () => {
 			'https://strava-embeds.com/activity/999?token=NOT-A-REAL-TOKEN'
 		);
 
-		await editor.clickToolbarButton( 'Edit URL' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Edit URL', exact: true } )
+			.click();
 		await url.fill( 'https://www.strava.com/activities/1000' );
 		await embed.click();
 		await expect( editor.preview ).toHaveAttribute(
@@ -405,11 +422,10 @@ test.describe( 'Changing a Strava block', () => {
 			} )
 		);
 
-		await editor.open(
-			createPost(
-				stravaBlock( { url: 'https://www.strava.com/routes/1111' } )
-			)
+		const postId = createPost(
+			stravaBlock( { url: 'https://www.strava.com/routes/1111' } )
 		);
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await expect( editor.preview ).toHaveCSS( 'height', '432px' );
 	} );
@@ -417,6 +433,7 @@ test.describe( 'Changing a Strava block', () => {
 
 test.describe( 'Links that need more than a link', () => {
 	test( 'an activity that isn’t public asks for the embed code', async ( {
+		page,
 		createPost,
 		editor,
 		storeStravaAnswer,
@@ -427,7 +444,8 @@ test.describe( 'Links that need more than a link', () => {
 			'403'
 		);
 
-		await editor.open( createPost() );
+		const postId = createPost();
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await editor.pasteOnFirstLine(
 			'https://www.strava.com/activities/1222'
 		);
@@ -450,7 +468,7 @@ test.describe( 'Links that need more than a link', () => {
 			`array( 'type' => 'activity', 'id' => '1333' )`
 		);
 		const postId = createPost();
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.pasteOnFirstLine( link );
 		await expect( editor.block ).toContainText(
@@ -474,10 +492,12 @@ test.describe( 'Links that need more than a link', () => {
 		const postId = createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/1444' } )
 		);
-		await editor.open( postId );
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.block.click();
-		await editor.clickToolbarButton( 'Edit URL' );
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Edit URL', exact: true } )
+			.click();
 		await editor.block
 			.getByRole( 'textbox', { name: 'Embed URL' } )
 			.fill( 'https://www.strava.com/clubs/1444' );
