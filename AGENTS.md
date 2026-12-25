@@ -44,7 +44,8 @@ npm run test:php:multisite
 - `npm run test:unit:js:coverage` fails below 100% coverage of `src/`, and `npm run test:php:coverage` below 100% of the PHP files. The latter needs `npm run start:tests -- --xdebug=coverage`. Both are required checks.
 - Tests live in `tests/php/tests/`, `tests/js/` and `tests/e2e/`. The PHP tests fake Strava’s responses through the `pre_http_request` filter. The e2e tests don’t depend on Strava: their browser only reaches the local site, and tests that need an answer from Strava store it in the plugin’s transients.
 - CI runs PHPUnit on PHP 8.1 and 8.4 with the latest WordPress, on PHP 8.1 with 6.6, and on PHP 8.4 with WordPress trunk.
-- The required checks only start when a PR touches files in their path filters. A PR that touches none of them stays blocked, so add the path there.
+- The required checks run on every PR. Don’t add `paths:` filters under `pull_request` in their workflows: a required check that never starts never reports, and the PR can’t be merged. That kept Dependabot’s update to `actions/cache` open for six months.
+- Actions in `.github/workflows/` are pinned to a full commit, with the version in a comment; Dependabot updates both. A tag can be moved to other code, and some of these steps see the WordPress.org password.
 
 ## How it works
 
