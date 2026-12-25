@@ -205,7 +205,7 @@ test.describe.serial( 'block-for-strava/embed render', () => {
 	test( 'editor: pasted Strava snippet survives the paste pipeline as a tokenized embed block', async ( {
 		page,
 	} ) => {
-		// The Jest unit suite calls `isMatch`/`transform` directly on a
+		// The Vitest unit suite calls `isMatch`/`transform` directly on a
 		// hand-built node, which bypasses Gutenberg's schema-based
 		// `removeInvalidHTML` pass. Real-world paste hands the HTML to
 		// `wp.blocks.pasteHandler`, which strips disallowed tags and

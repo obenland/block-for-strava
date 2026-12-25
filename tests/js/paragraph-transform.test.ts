@@ -7,6 +7,7 @@
  * case where the URL is already inside a paragraph and the user picks
  * "Transform to Strava".
  */
+import { beforeAll, beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { applyFilters } from '@wordpress/hooks';
 import { createBlock } from '@wordpress/blocks';
 
@@ -144,7 +145,7 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 		} );
 
 		beforeEach( () => {
-			( createBlock as jest.Mock ).mockClear();
+			( createBlock as Mock ).mockClear();
 		} );
 
 		it( 'creates a block-for-strava/embed block with the URL', () => {

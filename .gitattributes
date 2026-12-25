@@ -1,1 +1,1 @@
-jest-unit.config.js linguist-detectable=false
+vitest.config.mjs linguist-detectable=false

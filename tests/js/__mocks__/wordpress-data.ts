@@ -1,5 +1,5 @@
 /**
- * Jest mock for `@wordpress/data`.
+ * Vitest mock for `@wordpress/data`.
  *
  * `embed-transform.ts` calls `subscribe`, `select`, and `dispatch` to
  * watch the editor block list and auto-replace `core/embed` blocks
@@ -13,6 +13,7 @@
  * The exposed `__mockState` lets a test set selectors/actions and grab
  * the latest captured subscriber. Reset between tests in `beforeEach`.
  */
+import { vi, type Mock } from 'vitest';
 
 type Subscriber = () => void;
 
@@ -26,7 +27,7 @@ interface StoreSelectors {
 }
 
 interface StoreActions {
-	[ key: string ]: jest.Mock;
+	[ key: string ]: Mock;
 }
 
 interface MockState {
@@ -63,7 +64,7 @@ export function __resetMockState(): void {
 	__mockState.actions = {};
 }
 
-export const subscribe = jest.fn( ( cb: Subscriber, store?: string ) => {
+export const subscribe = vi.fn( ( cb: Subscriber, store?: string ) => {
 	__mockState.subscriberRegistrations.push( { cb, store } );
 	return () => {
 		const regIdx = __mockState.subscriberRegistrations.findIndex(
@@ -75,12 +76,12 @@ export const subscribe = jest.fn( ( cb: Subscriber, store?: string ) => {
 	};
 } );
 
-export const select = jest.fn(
+export const select = vi.fn(
 	( store: string ): StoreSelectors | null =>
 		__mockState.selectors[ store ] ?? null
 );
 
-export const dispatch = jest.fn(
+export const dispatch = vi.fn(
 	( store: string ): StoreActions | null =>
 		__mockState.actions[ store ] ?? null
 );

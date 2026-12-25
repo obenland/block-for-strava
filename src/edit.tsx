@@ -49,12 +49,7 @@ import {
 } from './strava-url-patterns';
 
 type RouteMapStyle =
-	| 'standard'
-	| 'satellite'
-	| 'hybrid'
-	| 'dark'
-	| 'winter'
-	| 'light';
+	'standard' | 'satellite' | 'hybrid' | 'dark' | 'winter' | 'light';
 type RouteUnits = 'auto' | 'metric' | 'imperial';
 type RouteTerrain = 'auto' | '2d' | '3d';
 
@@ -630,7 +625,7 @@ function StravaCanonicalPreview( {
 			? createElement( StravaRouteInspector, {
 					attributes,
 					setAttributes,
-			  } )
+				} )
 			: null,
 		showNeedsTokenNotice
 			? createElement(
@@ -662,7 +657,7 @@ function StravaCanonicalPreview( {
 						'This Strava activity isn’t set to public visibility, so the URL alone won’t embed. Open the activity on Strava, click Share → Embed, and paste the embed code here instead of the URL.',
 						'block-for-strava'
 					)
-			  )
+				)
 			: null,
 		createElement(
 			'div',
@@ -874,7 +869,7 @@ export function Edit( {
 							isActive: isEditingURL,
 						} )
 					)
-			  )
+				)
 			: null,
 		// Slot the caption toggle into the "block" group next to alignment, matching `core/embed`.
 		showCaptionToolbarButton
@@ -890,7 +885,7 @@ export function Edit( {
 						// `isPressed` emits `aria-pressed`; `isActive` is visual-only.
 						isPressed: showCaption,
 					} )
-			  )
+				)
 			: null,
 		createElement(
 			'figure',
@@ -909,7 +904,7 @@ export function Edit( {
 							'Strava embed caption',
 							'block-for-strava'
 						),
-				  } )
+					} )
 				: null
 		)
 	);

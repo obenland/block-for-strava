@@ -1,8 +1,10 @@
-export const registerBlockType = jest.fn();
+import { vi } from 'vitest';
 
-export const registerBlockVariation = jest.fn();
+export const registerBlockType = vi.fn();
 
-export const createBlock = jest.fn(
+export const registerBlockVariation = vi.fn();
+
+export const createBlock = vi.fn(
 	( name: string, attributes: Record< string, unknown > = {} ) => ( {
 		name,
 		attributes,

@@ -6,7 +6,7 @@ on:
         paths:
             - 'src/**'
             - 'tests/js/**'
-            - 'jest-unit.config.js'
+            - 'vitest.config.mjs'
             - 'tsconfig.json'
             - 'package.json'
             - 'package-lock.json'
@@ -17,7 +17,7 @@ on:
         paths:
             - 'src/**'
             - 'tests/js/**'
-            - 'jest-unit.config.js'
+            - 'vitest.config.mjs'
             - 'tsconfig.json'
             - 'package.json'
             - 'package-lock.json'

@@ -5,6 +5,7 @@
  * surface as inspector controls offering values the schema strips on save —
  * no test failure, just data loss.
  */
+import { describe, expect, it } from 'vitest';
 import metadata from '../../src/block.json';
 
 interface AttributeSpec {
@@ -154,8 +155,7 @@ describe( 'block.json schema', () => {
 		 * defaults, which would silently neuter the preview.
 		 */
 		const example = ( metadata as Record< string, unknown > ).example as
-			| { attributes?: Record< string, unknown > }
-			| undefined;
+			{ attributes?: Record< string, unknown > } | undefined;
 		expect( example ).toBeDefined();
 		const exampleAttrs = example?.attributes ?? {};
 		expect( typeof exampleAttrs.url ).toBe( 'string' );

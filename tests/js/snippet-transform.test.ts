@@ -10,6 +10,7 @@
  * block attribute. Without this path, token-gated activities have no way
  * into the plugin at all.
  */
+import { beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { applyFilters } from '@wordpress/hooks';
 import { createBlock } from '@wordpress/blocks';
 
@@ -175,7 +176,7 @@ describe( 'snippet raw transform transform', () => {
 	const transform = snippet.transform;
 
 	beforeEach( () => {
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 	} );
 
 	it( 'creates a block-for-strava/embed block with the token preserved', () => {
