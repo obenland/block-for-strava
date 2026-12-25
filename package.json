@@ -31,7 +31,7 @@
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitest/coverage-v8": "^5.1.1",
-		"@wordpress/api-fetch": "^8.2.0",
+		"@wordpress/api-fetch": "^8.4.1",
 		"@wordpress/data": "^11.4.1",
 		"@wordpress/element": "^10.0.0",
 		"@wordpress/env": "12.1.0",
