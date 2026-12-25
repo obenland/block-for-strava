@@ -36,7 +36,12 @@ function runFilter(
 	) as ParagraphSettings;
 }
 
-// The editor hands over a paragraph's content as this object, not as a string.
+/**
+ * Builds paragraph content the way the editor hands it over.
+ *
+ * @param html Content of the paragraph.
+ * @return The editor's object for it.
+ */
 const richText = ( html: string ) => RichTextData.fromHTMLString( html );
 
 describe( 'core/paragraph → block-for-strava/embed transform', () => {

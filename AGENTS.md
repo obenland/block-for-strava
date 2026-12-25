@@ -41,8 +41,8 @@ npm run test:php:multisite
 - `npm run lint:php` needs the running development site. `composer lint` doesn’t.
 - Both sites also work from a git worktree. If a port is taken, set `WP_ENV_PORT` for the start command and for `npm run test:e2e`.
 - `npm run build` passes `--no-output-environment-has-own` to webpack, so that the editor script doesn’t need `Object.hasOwn()`. Browsers from before 2022 lack it, and the block wouldn’t load there.
-- `npm run test:unit:js:coverage` fails below 100% coverage of `src/`, and that job is a required check.
-- Tests live in `tests/php/tests/`, `tests/js/` and `tests/e2e/`. The PHP tests fake Strava’s responses through the `pre_http_request` filter.
+- `npm run test:unit:js:coverage` fails below 100% coverage of `src/`, and `npm run test:php:coverage` below 100% of the PHP files. The latter needs `npm run start:tests -- --xdebug=coverage`. Both are required checks.
+- Tests live in `tests/php/tests/`, `tests/js/` and `tests/e2e/`. The PHP tests fake Strava’s responses through the `pre_http_request` filter. The e2e tests don’t depend on Strava: their browser only reaches the local site, and tests that need an answer from Strava store it in the plugin’s transients.
 - CI runs PHPUnit on PHP 8.1 and 8.4 with the latest WordPress, on PHP 8.1 with 6.6, and on PHP 8.4 with WordPress trunk.
 - The required checks only start when a PR touches files in their path filters. A PR that touches none of them stays blocked, so add the path there.
 
@@ -71,5 +71,5 @@ Saved posts contain the block name and its attributes: `url`, `caption`, `strava
 
 - **Releasing:** set the same version in the plugin header, `BLOCK_FOR_STRAVA_VERSION`, `src/block.json`, `package.json` and `Stable tag` in `README.md`, and add a changelog entry. Then push a tag with the bare version number (`1.0.0`). `deploy.yml` builds the plugin, attaches a zip to the GitHub release and publishes to WordPress.org. It skips publishing if that version already exists there.
 - **Readme and assets:** a push to `trunk` that changes `Tested up to` or `.wordpress-org/` (banners, screenshots and the live preview’s blueprint) goes live right away, for the released version too. Other `README.md` changes go out with the next release. Nothing is synced while `Stable tag` names a version that isn’t on WordPress.org yet, so push the release tag right after merging a version bump.
-- **Tested up to:** `update-tested-up-to.yml` checks for a new WordPress version every Friday, runs the PHP and JS unit tests against it, then opens and merges its own PR.
+- **Tested up to:** `update-tested-up-to.yml` checks for a new WordPress version every Friday, runs the PHP and JS unit tests and the e2e tests against it, then opens and merges its own PR.
 - **What ships:** everything not listed in `.distignore`, for both the zip and WordPress.org. Add new development files there.

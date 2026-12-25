@@ -61,6 +61,13 @@ class Test_Parse_Strava_Url extends WP_UnitTestCase {
 					'id'   => '42',
 				),
 			),
+			'mixed-case path'              => array(
+				'https://www.strava.com/Activities/42',
+				array(
+					'type' => 'activity',
+					'id'   => '42',
+				),
+			),
 			'upper-case scheme + host'     => array(
 
 				/*

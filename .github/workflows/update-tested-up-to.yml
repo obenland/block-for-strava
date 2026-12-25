@@ -70,7 +70,7 @@ jobs:
                   echo "Bump needed: $current -> $short (WP $latest)"
 
     validate:
-        name: Validate against latest WordPress
+        name: Validate against latest WordPress (unit tests)
         needs: check
         if: needs.check.outputs.needs_update == 'true'
         permissions:
@@ -108,6 +108,16 @@ jobs:
             - name: Start WordPress test environment (latest stable)
               run: npm run start:tests
 
+            - name: Check that WordPress ${{ needs.check.outputs.version }} is installed
+              shell: bash
+              env:
+                  VERSION: ${{ needs.check.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  installed=$(npm run --silent wp-env -- run cli --config .wp-env.tests.json wp core version)
+                  echo "Installed: $installed"
+                  [[ "$installed" == "$VERSION" || "$installed" == "$VERSION".* ]]
+
             - name: Run PHP unit tests (single site) against latest WordPress
               run: npm run test:php
 
@@ -117,8 +127,60 @@ jobs:
             - name: Run JS unit tests
               run: npm run test:unit:js
 
+    validate-e2e:
+        name: Validate against latest WordPress (Playwright)
+        needs: check
+        if: needs.check.outputs.needs_update == 'true'
+        permissions:
+            contents: read
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        env:
+            WP_ENV_CORE: 'https://wordpress.org/wordpress-latest.zip'
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Setup Node.js (.nvmrc)
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: npm
+
+            - name: npm install
+              run: npm ci
+
+            - name: Install Playwright browser
+              run: npm run test:e2e:install
+
+            - name: Build plugin
+              run: npm run build
+
+            - name: Start WordPress (latest stable)
+              run: npm run start
+
+            - name: Check that WordPress ${{ needs.check.outputs.version }} is installed
+              shell: bash
+              env:
+                  VERSION: ${{ needs.check.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  installed=$(npm run --silent wp-env -- run cli wp core version)
+                  echo "Installed: $installed"
+                  [[ "$installed" == "$VERSION" || "$installed" == "$VERSION".* ]]
+
+            - name: Run Playwright tests against latest WordPress
+              run: npm run test:e2e
+
+            - name: Upload test report
+              uses: actions/upload-artifact@v7
+              if: failure()
+              with:
+                  name: playwright-report
+                  path: playwright-report/
+                  retention-days: 14
+
     update:
-        needs: [check, validate]
+        needs: [check, validate, validate-e2e]
         # Pin to trunk so a workflow_dispatch from a feature branch can't
         # auto-merge that branch's changes into trunk (peter-evans/create-pull-request
         # would otherwise produce a PR from the dispatched branch's tree).

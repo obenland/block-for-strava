@@ -28,4 +28,23 @@ function _manually_load_plugin(): void {
 }
 tests_add_filter( 'muplugins_loaded', '_manually_load_plugin' );
 
+$_coverage_file = getenv( 'BOOTSTRAP_COVERAGE' );
+
+// PHPUnit only counts lines that run during a test, so count those that run while WordPress loads here.
+if ( $_coverage_file ) {
+	$_filter = new \SebastianBergmann\CodeCoverage\Filter();
+	$_filter->includeFile( dirname( __DIR__, 2 ) . '/block-for-strava.php' );
+
+	$_coverage = new \SebastianBergmann\CodeCoverage\CodeCoverage(
+		( new \SebastianBergmann\CodeCoverage\Driver\Selector() )->forLineCoverage( $_filter ),
+		$_filter
+	);
+	$_coverage->start( 'bootstrap' );
+}
+
 require_once "$_tests_dir/includes/bootstrap.php";
+
+if ( $_coverage_file ) {
+	$_coverage->stop();
+	( new \SebastianBergmann\CodeCoverage\Report\PHP() )->process( $_coverage, $_coverage_file );
+}
