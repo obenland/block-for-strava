@@ -5,24 +5,26 @@ updates:
       directory: '/'
       schedule:
           interval: 'weekly'
+      cooldown:
+          default-days: 7
       open-pull-requests-limit: 5
       reviewers:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'composer'
 
     # Enable version updates for npm
     - package-ecosystem: 'npm'
       directory: '/'
       schedule:
           interval: 'weekly'
+      cooldown:
+          default-days: 7
       open-pull-requests-limit: 5
       reviewers:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'npm'
       groups:
           react-types:
               patterns:
@@ -34,9 +36,10 @@ updates:
       directory: '/'
       schedule:
           interval: 'weekly'
+      cooldown:
+          default-days: 7
       open-pull-requests-limit: 5
       reviewers:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'github-actions'
