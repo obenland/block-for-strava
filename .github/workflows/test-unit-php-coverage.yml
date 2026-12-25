@@ -65,9 +65,7 @@ jobs:
 
             - name: Run PHPUnit with coverage
               run: |
-                  # Run tests and capture the merged coverage text summary
-                  # emitted by tests/php/merge-coverage.php on stdout. The
-                  # command fails when a test does or below 100% coverage.
+                  # Fails when a test does, and below 100% coverage.
                   if ! coverage_output=$(npm run --silent test:php:coverage); then
                       echo "$coverage_output"
                       exit 1
@@ -85,6 +83,14 @@ jobs:
                       echo "$filtered"
                       echo '```'
                   } > coverage/php/summary.md
+
+            - name: Upload coverage report
+              uses: actions/upload-artifact@v7
+              if: failure()
+              with:
+                  name: php-coverage
+                  path: coverage/php/clover.xml
+                  retention-days: 14
 
             - name: Upsert coverage comment
               # GITHUB_TOKEN is read-only on pull_request events from forks,

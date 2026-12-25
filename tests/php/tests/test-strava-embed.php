@@ -486,9 +486,7 @@ class Test_Strava_Embed extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Every choice that block.json offers for a route has to reach Strava. The
-	 * PHP allowlists repeat those choices, so one that is missing there would
-	 * show in the editor but silently fall back to the default for visitors.
+	 * A route choice missing from the PHP allowlists would silently fall back to the default for visitors.
 	 *
 	 * @covers ::block_for_strava_route_params_from_attrs
 	 */

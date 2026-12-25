@@ -154,7 +154,6 @@ export const test = base.extend< TestFixtures, WorkerFixtures >( {
 
 	editor: ( { page }, provide ) => provide( new Editor( page ) ),
 
-	// Publishes a post and returns its ID.
 	createPost: async ( {}, provide ) => {
 		const postIds: string[] = [];
 

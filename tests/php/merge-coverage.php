@@ -1,10 +1,6 @@
 <?php
 /**
- * Coverage merger.
- *
- * Combines coverage dumps, such as those from `phpunit --coverage-php`, into
- * one Clover XML report plus a text summary emitted on stdout for the CI job
- * to capture, and fails below 100%.
+ * Merges coverage dumps into a Clover report and a text summary on stdout, and fails below 100%.
  *
  * Usage: php tests/php/merge-coverage.php <out.xml> <file.cov>...
  *
