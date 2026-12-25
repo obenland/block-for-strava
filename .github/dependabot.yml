@@ -12,7 +12,6 @@ updates:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'composer'
 
     # Enable version updates for npm
     - package-ecosystem: 'npm'
@@ -26,7 +25,6 @@ updates:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'npm'
       groups:
           react-types:
               patterns:
@@ -45,4 +43,3 @@ updates:
           - 'obenland'
       labels:
           - 'dependencies'
-          - 'github-actions'
