@@ -5,12 +5,13 @@
  * exactly — drift here would surface as the block silently disappearing
  * from the inserter on a fresh install.
  */
+import { describe, expect, it, type Mock } from 'vitest';
 import { registerBlockType } from '@wordpress/blocks';
 
 import metadata from '../../src/block.json';
 import '../../src/index';
 
-const calls = ( registerBlockType as jest.Mock ).mock.calls;
+const calls = ( registerBlockType as Mock ).mock.calls;
 
 describe( 'registerBlockType for block-for-strava/embed', () => {
 	it( 'uses the block name from block.json', () => {

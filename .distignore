@@ -13,7 +13,7 @@ composer.json
 composer.lock
 coverage/
 docs/
-jest-unit.config.js
+vitest.config.mjs
 node_modules/
 package.json
 package-lock.json

@@ -6,7 +6,7 @@ on:
         paths:
             - 'src/**'
             - 'tests/js/**'
-            - 'jest-unit.config.js'
+            - 'vitest.config.mjs'
             - 'tsconfig.json'
             - 'package.json'
             - 'package-lock.json'
@@ -47,11 +47,11 @@ jobs:
             - name: Build coverage summary from json-summary
               run: |
                   # Render the totals row of coverage/js/coverage-summary.json
-                  # (Jest's json-summary reporter) into a fenced text block
+                  # (Vitest's json-summary reporter) into a fenced text block
                   # that mirrors the PHPUnit text-coverage output, so both
                   # sections of the PR comment read at a glance.
                   if [ ! -f coverage/js/coverage-summary.json ]; then
-                      echo "::error::coverage/js/coverage-summary.json not found — Jest did not emit json-summary."
+                      echo "::error::coverage/js/coverage-summary.json not found — Vitest did not emit json-summary."
                       exit 1
                   fi
                   mkdir -p coverage/js

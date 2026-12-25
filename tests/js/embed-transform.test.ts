@@ -2,9 +2,11 @@
  * Covers the toolbar `from`-block transform and the `subscribe()`
  * auto-replace watcher for `core/embed` → `block-for-strava/embed`.
  */
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { applyFilters } from '@wordpress/hooks';
 import { createBlock } from '@wordpress/blocks';
 
+// eslint-disable-next-line vitest/no-mocks-import -- `vitest.config.mjs` resolves `@wordpress/data` to this file.
 import { __mockState, __resetMockState } from './__mocks__/wordpress-data';
 import { __resetForTests } from '../../src/embed-transform';
 
@@ -42,9 +44,9 @@ interface FakeBlock {
 }
 
 interface EditorActions {
-	replaceBlock: jest.Mock;
-	__unstableMarkNextChangeAsNotPersistent: jest.Mock;
-	[ key: string ]: jest.Mock;
+	replaceBlock: Mock;
+	__unstableMarkNextChangeAsNotPersistent: Mock;
+	[ key: string ]: Mock;
 }
 
 function setEditorBlocks(
@@ -52,8 +54,8 @@ function setEditorBlocks(
 	options: { isDirty?: boolean; postId?: number } = {}
 ): EditorActions {
 	const actions: EditorActions = {
-		replaceBlock: jest.fn(),
-		__unstableMarkNextChangeAsNotPersistent: jest.fn(),
+		replaceBlock: vi.fn(),
+		__unstableMarkNextChangeAsNotPersistent: vi.fn(),
 	};
 	const postId = options.postId ?? 1;
 	__mockState.selectors[ 'core/block-editor' ] = {
@@ -76,7 +78,7 @@ function fireSubscribers(): void {
 describe( 'block-for-strava/embed-block-transform filter', () => {
 	beforeEach( () => {
 		__resetMockState();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 	} );
 
 	it( 'leaves non-target block settings untouched', () => {
@@ -114,7 +116,7 @@ describe( 'embed block transform isMatch', () => {
 
 	beforeEach( () => {
 		__resetMockState();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 		const result = runFilter( {}, 'block-for-strava/embed' );
 		const from = ( result.transforms?.from ?? [] ) as BlockTransform[];
 		const transform = from.find(
@@ -159,7 +161,7 @@ describe( 'embed block transform isMatch', () => {
 describe( 'embed block transform transform()', () => {
 	beforeEach( () => {
 		__resetMockState();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 	} );
 
 	function getEmbedTransform(): BlockTransform {
@@ -270,7 +272,7 @@ describe( 'auto-replace subscriber: first walk treats existing blocks as legacy'
 		__mockState.selectors = {};
 		__mockState.actions = {};
 		__resetForTests();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 	} );
 
 	it( 'does not convert legacy core/embed Strava blocks present at editor load', () => {
@@ -492,7 +494,7 @@ describe( 'auto-replace subscriber', () => {
 		__mockState.selectors = {};
 		__mockState.actions = {};
 		__resetForTests();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 		setEditorBlocks( [
 			{
 				clientId: '__warmup__',
@@ -501,7 +503,7 @@ describe( 'auto-replace subscriber', () => {
 			},
 		] );
 		fireSubscribers();
-		( createBlock as jest.Mock ).mockClear();
+		( createBlock as Mock ).mockClear();
 	} );
 
 	it( 'replaces a core/embed block carrying a Strava URL with block-for-strava/embed', () => {
@@ -702,8 +704,8 @@ describe( 'auto-replace subscriber', () => {
 			},
 		];
 		const actions: EditorActions = {
-			replaceBlock: jest.fn(),
-			__unstableMarkNextChangeAsNotPersistent: jest.fn(),
+			replaceBlock: vi.fn(),
+			__unstableMarkNextChangeAsNotPersistent: vi.fn(),
 		};
 		__mockState.selectors[ 'core/block-editor' ] = {
 			getBlocks: () => blocks,

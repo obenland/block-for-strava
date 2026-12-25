@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import {
 	createElement,
 	forwardRef,
@@ -23,8 +24,8 @@ function mergeBlockProps( props?: BlockPropsArg ): { className: string } {
 }
 
 const useBlockPropsImpl: UseBlockPropsMock = Object.assign(
-	jest.fn( mergeBlockProps ),
-	{ save: jest.fn( mergeBlockProps ) }
+	vi.fn( mergeBlockProps ),
+	{ save: vi.fn( mergeBlockProps ) }
 ) as unknown as UseBlockPropsMock;
 
 export const useBlockProps = useBlockPropsImpl;
@@ -61,14 +62,13 @@ interface RichTextProps {
 	'aria-label'?: string;
 }
 
-interface RichTextComponent
-	extends ForwardRefExoticComponent<
-		RichTextProps & RefAttributes< HTMLElement >
-	> {
+interface RichTextComponent extends ForwardRefExoticComponent<
+	RichTextProps & RefAttributes< HTMLElement >
+> {
 	isEmpty: ( value: unknown ) => boolean;
 }
 
-export const RichText = forwardRef( function RichText(
+export const RichText = forwardRef( function RichTextMock(
 	{
 		tagName = 'div',
 		value,

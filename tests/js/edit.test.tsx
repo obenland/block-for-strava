@@ -7,6 +7,7 @@
  *   route options inspector for /routes URLs.
  * - Short URL (`strava.app.link/...`) → notice (server resolves on render).
  */
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
 	act,
 	fireEvent,
@@ -26,7 +27,7 @@ import {
 	StravaRouteInspector,
 } from '../../src/edit';
 
-const mockedApiFetch = apiFetch as unknown as jest.Mock;
+const mockedApiFetch = apiFetch as unknown as Mock;
 
 interface EditProps {
 	attributes: {
@@ -48,7 +49,7 @@ beforeEach( () => {
 	mockedApiFetch.mockReset();
 	// Default: never-resolving promise so unrelated tests don't fall
 	// through into setState-after-unmount warnings (the project's
-	// jest-console setup turns those into failures).
+	// `setup.ts` turns those into failures).
 	mockedApiFetch.mockImplementation(
 		() => new Promise< unknown >( () => {} )
 	);
@@ -59,7 +60,7 @@ describe( 'Edit', () => {
 		render(
 			createElement( Edit, {
 				attributes: {},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect(
@@ -72,7 +73,7 @@ describe( 'Edit', () => {
 	} );
 
 	it( 'commits the typed URL via setAttributes on submit', async () => {
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render( createElement( Edit, { attributes: {}, setAttributes } ) );
 		const input = screen.getByRole( 'textbox', { name: /embed url/i } );
 		await userEvent.type( input, 'https://www.strava.com/activities/123' );
@@ -89,7 +90,7 @@ describe( 'Edit', () => {
 	} );
 
 	it( 'trims whitespace from the submitted URL', async () => {
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render( createElement( Edit, { attributes: {}, setAttributes } ) );
 		const input = screen.getByRole( 'textbox', { name: /embed url/i } );
 		await userEvent.type(
@@ -112,7 +113,7 @@ describe( 'Edit', () => {
 		// the preflight would be skipped (the stored token short-circuits
 		// to `embedStatus === 'ok'`), suppressing the "needs token"
 		// notice for an iframe that's actually broken.
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render(
 			createElement( Edit, {
 				attributes: {
@@ -142,7 +143,7 @@ describe( 'Edit', () => {
 		// same activity URL shouldn't lose a working token. The
 		// `previousResolved == nextResolved` check in submitURL keeps
 		// the token attached when the canonical {type,id} is unchanged.
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render(
 			createElement( Edit, {
 				attributes: {
@@ -176,7 +177,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		const iframe = container.querySelector(
@@ -189,7 +190,7 @@ describe( 'Edit', () => {
 	} );
 
 	it( 'renders an editable caption and forwards typed text via setAttributes', async () => {
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render(
 			createElement( Edit, {
 				attributes: {
@@ -217,7 +218,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: true,
 			} )
 		);
@@ -232,7 +233,7 @@ describe( 'Edit', () => {
 
 	it( 'clears the caption attribute to undefined when the toolbar Remove caption is clicked', async () => {
 		// `undefined` reverts to the block.json default; matches `core/embed`.
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render(
 			createElement( Edit, {
 				attributes: {
@@ -255,7 +256,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: true,
 			} )
 		);
@@ -274,7 +275,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: true,
 			} )
 		);
@@ -289,7 +290,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: false,
 			} )
 		);
@@ -304,7 +305,7 @@ describe( 'Edit', () => {
 					url: 'https://www.strava.com/activities/123',
 					caption: '',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: true,
 			} )
 		);
@@ -315,7 +316,7 @@ describe( 'Edit', () => {
 					url: 'https://www.strava.com/activities/123',
 					caption: 'Restored after undo',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 				isSelected: true,
 			} )
 		);
@@ -330,7 +331,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/activities/123',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect(
@@ -351,7 +352,7 @@ describe( 'Edit', () => {
 					url: 'https://www.strava.com/activities/123',
 					caption: '',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect( screen.queryByLabelText( /strava embed caption/i ) ).toBeNull();
@@ -364,7 +365,7 @@ describe( 'Edit', () => {
 					url: 'https://www.strava.com/activities/123',
 					caption: 'My morning ride',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect(
@@ -378,7 +379,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/routes/456',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect(
@@ -405,7 +406,7 @@ describe( 'Edit', () => {
 					stravaRouteFullWidth: true,
 					stravaRouteShowElevation: false,
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		const src = container
@@ -428,7 +429,7 @@ describe( 'Edit', () => {
 					url: 'https://www.strava.com/routes/456',
 					stravaRouteFullWidth: true,
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		const iframe = container.querySelector(
@@ -444,7 +445,7 @@ describe( 'Edit', () => {
 				attributes: {
 					url: 'https://www.strava.com/routes/456',
 				},
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		const iframe = container.querySelector(
@@ -461,7 +462,7 @@ describe( 'Edit', () => {
 		render(
 			createElement( Edit, {
 				attributes: { url: 'https://strava.app.link/abc' },
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect( screen.getByText( /short url/i ) ).toBeInTheDocument();
@@ -474,7 +475,7 @@ describe( 'Edit', () => {
 		render(
 			createElement( Edit, {
 				attributes: { url: 'https://example.com/foo' },
-				setAttributes: jest.fn(),
+				setAttributes: vi.fn(),
 			} )
 		);
 		expect(
@@ -489,7 +490,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			await userEvent.click(
@@ -504,7 +505,7 @@ describe( 'Edit', () => {
 		} );
 
 		it( 'returns to the iframe when toggled off without saving', async () => {
-			const setAttributes = jest.fn();
+			const setAttributes = vi.fn();
 			const { container } = render(
 				createElement( Edit, {
 					attributes: {
@@ -532,7 +533,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			const iframe = container.querySelector< HTMLIFrameElement >(
@@ -557,7 +558,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			const iframe = container.querySelector< HTMLIFrameElement >(
@@ -582,7 +583,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			const iframe = container.querySelector< HTMLIFrameElement >(
@@ -642,7 +643,7 @@ describe( 'Edit', () => {
 						attributes: {
 							url: 'https://www.strava.com/activities/123',
 						},
-						setAttributes: jest.fn(),
+						setAttributes: vi.fn(),
 					} ),
 					{ container: mountPoint }
 				);
@@ -665,7 +666,7 @@ describe( 'Edit', () => {
 						url: 'https://www.strava.com/activities/123',
 						stravaEmbedToken: 'abc-XYZ_42',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			const iframe = container.querySelector(
@@ -683,7 +684,7 @@ describe( 'Edit', () => {
 						url: 'https://www.strava.com/activities/123',
 						stravaEmbedToken: 'abc',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			expect( mockedApiFetch ).not.toHaveBeenCalled();
@@ -697,7 +698,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			expect( mockedApiFetch ).toHaveBeenCalledWith( {
@@ -715,7 +716,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			await waitFor( () =>
@@ -736,7 +737,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/routes/456',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			expect( mockedApiFetch ).not.toHaveBeenCalled();
@@ -750,7 +751,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			await act( async () => {} );
@@ -767,7 +768,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			await act( async () => {} );
@@ -801,7 +802,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/123',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			rerender(
@@ -809,7 +810,7 @@ describe( 'Edit', () => {
 					attributes: {
 						url: 'https://www.strava.com/activities/456',
 					},
-					setAttributes: jest.fn(),
+					setAttributes: vi.fn(),
 				} )
 			);
 			await act( async () => {
@@ -1092,7 +1093,7 @@ describe( 'parseStravaHeightMessage', () => {
 
 describe( 'StravaRouteInspector', () => {
 	function renderWith( attributes: EditProps[ 'attributes' ] = {} ) {
-		const setAttributes = jest.fn();
+		const setAttributes = vi.fn();
 		render(
 			createElement( StravaRouteInspector, {
 				attributes,

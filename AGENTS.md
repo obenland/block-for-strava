@@ -40,6 +40,7 @@ npm run test:php:multisite
 - `npm run lint` can’t pass at the moment: `lint:md` rejects the WordPress.org format of `README.md` and the one-line `CLAUDE.md`. CI doesn’t run `lint:md`.
 - `npm run lint:php` needs the running development site. `composer lint` doesn’t.
 - Both sites also work from a git worktree. If a port is taken, set `WP_ENV_PORT` for the start command and for `npm run test:e2e`.
+- `npm run build` passes `--no-output-environment-has-own` to webpack, so that the editor script doesn’t need `Object.hasOwn()`. Browsers from before 2022 lack it, and the block wouldn’t load there.
 - `npm run test:unit:js:coverage` fails below 100% coverage of `src/`, and that job is a required check.
 - Tests live in `tests/php/tests/`, `tests/js/` and `tests/e2e/`. The PHP tests fake Strava’s responses through the `pre_http_request` filter.
 - CI runs PHPUnit on PHP 8.1 and 8.4 with the latest WordPress, on PHP 8.1 with 6.6, and on PHP 8.4 with WordPress trunk.
