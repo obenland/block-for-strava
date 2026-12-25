@@ -51,7 +51,7 @@ function decodeHrefEntities( href: string ): string {
 /**
  * Extracts a single Strava URL from paragraph content, or returns null.
  *
- * Paragraph `content` arrives as a serialized RichText string and we only
+ * Paragraph `content` arrives as a RichTextData object and we only
  * recognize two shapes: a bare URL, or the single-anchor wrapping the
  * editor's autolinker produces when a URL is pasted into existing text.
  * Anything else — multiple links, mixed text, nested markup — returns
@@ -61,15 +61,18 @@ function decodeHrefEntities( href: string ): string {
  * @param content Paragraph block content.
  */
 export function extractStravaUrl( content: unknown ): string | null {
-	if ( typeof content !== 'string' ) {
-		return null;
-	}
-	const trimmed = content.trim();
+	// Converts to the paragraph's HTML.
+	const trimmed = String( content ).trim();
 	if ( ! trimmed ) {
 		return null;
 	}
-	if ( STRAVA_URL_PATTERNS.some( ( re ) => re.test( trimmed ) ) ) {
-		return trimmed;
+	const bareUrl = decodeHrefEntities( trimmed );
+	// The URL patterns would accept a tag such as `<br>` as part of the URL.
+	if (
+		! trimmed.includes( '<' ) &&
+		STRAVA_URL_PATTERNS.some( ( re ) => re.test( bareUrl ) )
+	) {
+		return bareUrl;
 	}
 	const anchor = ANCHOR_ONLY_RE.exec( trimmed );
 	if ( anchor ) {
