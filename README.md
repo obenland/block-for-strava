@@ -106,7 +106,7 @@ The version downloaded from WordPress.org is ready to use as-is. If you'd like t
 
 ### 1.1.0
 * The caption field stays hidden until you turn it on with the caption button in the block toolbar.
-* Fixed Strava links in a paragraph not being offered for transformation into an embed.
+* Fixed Strava links in their own paragraph not being offered for transformation into an embed.
 * Turning a paragraph into a Strava embed keeps the link’s text as the caption, along with the paragraph’s anchor and width.
 * Added a preview of the block to the inserter, and gave the block its own icon.
 
@@ -116,7 +116,7 @@ The version downloaded from WordPress.org is ready to use as-is. If you'd like t
 ## Upgrade Notice
 
 ### 1.1.0
-Strava links in a paragraph can now be turned into an embed, and keep their text as the caption.
+Strava links in their own paragraph can now be turned into an embed, and keep their text as the caption.
 
 ### 1.0.0
 Initial release.
