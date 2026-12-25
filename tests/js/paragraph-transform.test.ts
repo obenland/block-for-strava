@@ -18,7 +18,7 @@ interface BlockTransform {
 	type: 'block';
 	blocks: ReadonlyArray< string >;
 	isMatch: ( attrs: { content?: unknown } ) => boolean;
-	transform: ( attrs: { content?: unknown } ) => unknown;
+	transform: ( attrs: Record< string, unknown > ) => unknown;
 }
 
 interface ParagraphSettings {
@@ -210,6 +210,76 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 				expect.objectContaining( {
 					url: 'https://www.strava.com/activities/789?foo=1&bar=2',
 				} )
+			);
+		} );
+
+		it.each( [
+			[ 'My fastest 10k' ],
+			[ 'Tom &amp; Jerry' ],
+			[ '&lt;b>Sprint&lt;/b>' ],
+			[ 'Route on strava.com' ],
+			[ 'St.Moritz' ],
+		] )( 'keeps the link text as the caption: %s', ( text ) => {
+			transformFn( {
+				content: richText(
+					`<a href="https://www.strava.com/routes/456">${ text }</a>`
+				),
+			} );
+			expect( createBlock ).toHaveBeenCalledWith(
+				'block-for-strava/embed',
+				{ url: 'https://www.strava.com/routes/456', caption: text }
+			);
+		} );
+
+		it.each( [
+			[ 'https://www.strava.com/routes/456' ],
+			[ 'http://strava.com/routes/456/' ],
+			[ ' www.strava.com/routes/456 ' ],
+			[ 'strava.com/routes/456?foo=1&amp;bar=2' ],
+			[ 'strava.com/routes/45…' ],
+			[ 'Strava.com' ],
+			[ 'strava.app.link/abc' ],
+			[ 'https://example.com/my-route' ],
+			[ ' ' ],
+		] )( 'leaves out link text without words of its own: %s', ( text ) => {
+			transformFn( {
+				content: richText(
+					`<a href="https://www.strava.com/routes/456">${ text }</a>`
+				),
+			} );
+			expect( createBlock ).toHaveBeenCalledWith(
+				'block-for-strava/embed',
+				{ url: 'https://www.strava.com/routes/456' }
+			);
+		} );
+
+		it.each( [ [ 'wide' ], [ 'full' ] ] )(
+			'keeps the anchor and %s width',
+			( align ) => {
+				transformFn( {
+					content: richText( 'https://www.strava.com/routes/456' ),
+					anchor: 'my-route',
+					align,
+				} );
+				expect( createBlock ).toHaveBeenCalledWith(
+					'block-for-strava/embed',
+					{
+						url: 'https://www.strava.com/routes/456',
+						anchor: 'my-route',
+						align,
+					}
+				);
+			}
+		);
+
+		it( 'leaves out the alignment of the text', () => {
+			transformFn( {
+				content: richText( 'https://www.strava.com/routes/456' ),
+				align: 'center',
+			} );
+			expect( createBlock ).toHaveBeenCalledWith(
+				'block-for-strava/embed',
+				{ url: 'https://www.strava.com/routes/456' }
 			);
 		} );
 

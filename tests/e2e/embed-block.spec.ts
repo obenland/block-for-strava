@@ -183,6 +183,49 @@ test.describe( 'Adding a Strava block', () => {
 			'src',
 			src
 		);
+		await expect( page.locator( 'figcaption' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'a paragraph’s link text becomes the caption, and its anchor and width stay', async ( {
+		page,
+		createPost,
+		editor,
+	} ) => {
+		const text = 'Tom & Jerry’s <b>loop</b>';
+		const postId = createPost(
+			'<!-- wp:paragraph {"align":"wide"} -->\n' +
+				'<p class="alignwide" id="our-loop"><a href="https://www.strava.com/segments/124">Tom &amp; Jerry’s &lt;b&gt;loop&lt;/b&gt;</a></p>\n' +
+				'<!-- /wp:paragraph -->'
+		);
+		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
+
+		const paragraph = editor.canvas.getByRole( 'document', {
+			name: 'Block: Paragraph',
+		} );
+		await paragraph.click();
+		await editor.toolbar
+			.getByRole( 'button', { name: 'Paragraph', exact: true } )
+			.click();
+		await page
+			.getByRole( 'menu', { name: 'Paragraph' } )
+			.getByRole( 'menuitem', { name: 'Strava' } )
+			.click();
+		const caption = editor.block.getByRole( 'textbox', {
+			name: 'Strava embed caption',
+		} );
+		await expect( caption ).toHaveText( text );
+
+		await page.getByRole( 'button', { name: 'Undo' } ).click();
+		await expect( paragraph ).toHaveText( text );
+		await page.getByRole( 'button', { name: 'Redo' } ).click();
+		await expect( caption ).toHaveText( text );
+
+		await editor.save();
+		await page.goto( `/?p=${ postId }` );
+		const figure = page.getByRole( 'figure' );
+		await expect( figure ).toHaveAttribute( 'id', 'our-loop' );
+		await expect( figure ).toContainClass( 'alignwide' );
+		await expect( figure.locator( 'figcaption' ) ).toHaveText( text );
 	} );
 
 	test( 'an Embed block from an older post stays as it is until it’s transformed, and keeps its settings then', async ( {
