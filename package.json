@@ -34,7 +34,7 @@
 		"@wordpress/api-fetch": "^8.4.1",
 		"@wordpress/data": "^11.4.1",
 		"@wordpress/element": "^10.0.0",
-		"@wordpress/env": "12.1.0",
+		"@wordpress/env": "12.4.1",
 		"@wordpress/escape-html": "^4.2.0",
 		"@wordpress/eslint-plugin": "^30.0.1",
 		"@wordpress/hooks": "^5.0.0",
