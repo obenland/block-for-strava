@@ -1,5 +1,6 @@
 .distignore
 .editorconfig
+.gitattributes
 .git/
 .gitignore
 .github/

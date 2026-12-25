@@ -3,7 +3,7 @@
  * Plugin Name: Block for Strava
  * Plugin URI: https://wordpress.org/plugins/block-for-strava/
  * Description: Embed Strava activities, routes, and segments via a single Gutenberg block. Public resources embed from a URL; followers-only / private activities embed via Strava's share-dialog snippet (which carries a per-share token).
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Konstantin Obenland
  * Author URI: https://konstantin.obenland.it/
  * Text Domain: block-for-strava
@@ -21,7 +21,7 @@ declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BLOCK_FOR_STRAVA_VERSION', '1.0.0' );
+define( 'BLOCK_FOR_STRAVA_VERSION', '1.1.0' );
 define( 'BLOCK_FOR_STRAVA_DIR', plugin_dir_path( __FILE__ ) );
 
 /**

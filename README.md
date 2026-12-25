@@ -4,7 +4,7 @@ Tags:              strava, block, embed, activity, fitness
 Requires at least: 6.6
 Tested up to:      7.2
 Requires PHP:      8.1
-Stable tag:        1.0.0
+Stable tag:        1.1.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,10 +104,19 @@ The version downloaded from WordPress.org is ready to use as-is. If you'd like t
 
 ## Changelog
 
+### 1.1.0
+* The caption field stays hidden until you turn it on with the caption button in the block toolbar.
+* Fixed Strava links in their own paragraph not being offered for transformation into an embed.
+* Turning a paragraph into a Strava embed keeps the link’s text as the caption, along with the paragraph’s anchor and width.
+* Added a preview of the block to the inserter, and gave the block its own icon.
+
 ### 1.0.0
 * Initial release.
 
 ## Upgrade Notice
+
+### 1.1.0
+Strava links in their own paragraph can now be turned into an embed, and keep their text as the caption.
 
 ### 1.0.0
 Initial release.

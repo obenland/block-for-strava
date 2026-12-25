@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "block-for-strava/embed",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Strava",
 	"category": "embed",
 	"description": "Embed Strava activities, routes, and segments with their live interactive map and elevation profile. Paste a URL to start; route options for map style, terrain, and units sit in the inspector.",
