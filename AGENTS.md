@@ -43,7 +43,7 @@ npm run test:php:multisite
 - `npm run test:unit:js:coverage` fails below 100% coverage of `src/`, and that job is a required check.
 - Tests live in `tests/php/tests/`, `tests/js/` and `tests/e2e/`. The PHP tests fake Strava’s responses through the `pre_http_request` filter.
 - CI runs PHPUnit on PHP 8.1 and 8.4 with the latest WordPress, on PHP 8.1 with 6.6, and on PHP 8.4 with WordPress trunk.
-- The required checks only start when a PR touches files in their path filters. A PR that touches none of them, such as a change to this file, can only be merged by an admin bypassing them.
+- The required checks only start when a PR touches files in their path filters. A PR that touches none of them stays blocked, so add the path there.
 
 ## How it works
 
