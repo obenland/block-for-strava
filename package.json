@@ -1,6 +1,6 @@
 {
 	"name": "block-for-strava",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"private": true,
 	"description": "Embed public Strava activities on your WordPress site.",
 	"author": "Konstantin Obenland",
