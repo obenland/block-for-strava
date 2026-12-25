@@ -179,8 +179,15 @@ export const test = base.extend< TestFixtures, WorkerFixtures >( {
 		provide( async ( content = '' ) => {
 			const response = await request.post( '/wp-json/wp/v2/posts', {
 				headers: { 'X-WP-Nonce': author.nonce },
-				data: { title: 'Morning ride', status: 'publish', content },
+				data: {
+					title: 'Morning ride',
+					// WordPress can give posts created at the same time the same one.
+					slug: randomUUID(),
+					status: 'publish',
+					content,
+				},
 			} );
+			expect( response.status() ).toBe( 201 );
 			return ( await response.json() ).id;
 		} ),
 
