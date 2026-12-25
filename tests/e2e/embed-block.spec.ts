@@ -150,6 +150,36 @@ test.describe( 'Adding a Strava block', () => {
 		);
 	} );
 
+	test( 'a Strava link in a paragraph can be transformed into an embed', async ( {
+		page,
+		createPost,
+		editor,
+	} ) => {
+		const src = 'https://strava-embeds.com/segment/123';
+		const postId = createPost();
+		await editor.open( postId );
+
+		await editor.canvas
+			.getByRole( 'document', { name: 'Add default block' } )
+			.click();
+		await page.keyboard.type( 'https://www.strava.com/segments/123' );
+		// The toolbar is hidden while typing.
+		await page.keyboard.press( 'Escape' );
+		await editor.clickToolbarButton( 'Paragraph' );
+		await page
+			.getByRole( 'menu', { name: 'Paragraph' } )
+			.getByRole( 'menuitem', { name: 'Strava' } )
+			.click();
+		await expect( editor.preview ).toHaveAttribute( 'src', src );
+
+		await editor.save();
+		await page.goto( `/?p=${ postId }` );
+		await expect( page.getByTitle( 'Strava embed' ) ).toHaveAttribute(
+			'src',
+			src
+		);
+	} );
+
 	test( 'an Embed block from an older post stays as it is until it’s transformed, and keeps its settings then', async ( {
 		page,
 		createPost,
