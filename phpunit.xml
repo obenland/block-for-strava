@@ -13,7 +13,13 @@
 	</testsuites>
 	<coverage>
 		<include>
-			<file>./block-for-strava.php</file>
+			<directory suffix=".php">./</directory>
 		</include>
+		<exclude>
+			<directory>./build</directory>
+			<directory>./node_modules</directory>
+			<directory>./tests</directory>
+			<directory>./vendor</directory>
+		</exclude>
 	</coverage>
 </phpunit>

@@ -4,17 +4,31 @@ export default defineConfig( {
 	testDir: './tests/e2e',
 	fullyParallel: false,
 	forbidOnly: !! process.env.CI,
-	retries: process.env.CI ? 2 : 0,
+	timeout: 60_000,
+	expect: { timeout: 15_000 },
 	workers: 1,
-	reporter: 'html',
+	reporter: process.env.CI
+		? [ [ 'list' ], [ 'html', { open: 'never' } ] ]
+		: 'html',
 	use: {
 		baseURL: `http://localhost:${ process.env.WP_ENV_PORT ?? '8888' }`,
-		trace: 'on-first-retry',
+		permissions: [ 'clipboard-read', 'clipboard-write' ],
+		trace: 'retain-on-failure',
+		launchOptions: {
+			// No test may wait for Strava or any other server.
+			args: [
+				'--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost',
+			],
+		},
 	},
 	projects: [
 		{
 			name: 'chromium',
-			use: { ...devices[ 'Desktop Chrome' ] },
+			use: {
+				...devices[ 'Desktop Chrome' ],
+				// The block inserter only shows its preview in a wide window.
+				viewport: { width: 1440, height: 900 },
+			},
 		},
 	],
 } );

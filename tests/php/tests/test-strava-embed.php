@@ -486,6 +486,34 @@ class Test_Strava_Embed extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Every choice that block.json offers for a route has to reach Strava. The
+	 * PHP allowlists repeat those choices, so one that is missing there would
+	 * show in the editor but silently fall back to the default for visitors.
+	 *
+	 * @covers ::block_for_strava_route_params_from_attrs
+	 */
+	public function test_every_route_choice_reaches_the_iframe_url(): void {
+		$attributes = WP_Block_Type_Registry::get_instance()->get_registered( 'block-for-strava/embed' )->attributes;
+
+		foreach ( array(
+			'stravaRouteMapStyle' => 'style',
+			'stravaRouteUnits'    => 'units',
+			'stravaRouteTerrain'  => 'terrain',
+		) as $attribute => $param ) {
+			foreach ( array_diff( $attributes[ $attribute ]['enum'], array( $attributes[ $attribute ]['default'] ) ) as $choice ) {
+				$html = $this->renderBlock(
+					array(
+						'url'      => 'https://www.strava.com/routes/456',
+						$attribute => $choice,
+					)
+				);
+
+				$this->assertMatchesRegularExpression( "~src=\"[^\"]+[?;]{$param}={$choice}[&\"]~", $html );
+			}
+		}
+	}
+
+	/**
 	 * Hand-edited block comments can persist non-boolean truthy values
 	 * (e.g. the string "false") for boolean attributes; the strict-equals
 	 * gate must reject them so the rendered iframe matches what the editor
@@ -1000,6 +1028,7 @@ class Test_Strava_Embed extends WP_UnitTestCase {
 		$response = rest_get_server()->dispatch( $request );
 
 		remove_filter( 'pre_http_request', $callback, 10 );
+		$expires = (int) get_option( '_transient_timeout_block_for_strava_embed_status_' . md5( 'activity:' . $activity_id ) );
 		delete_transient( 'block_for_strava_embed_status_' . md5( 'activity:' . $activity_id ) );
 
 		$this->assertSame( 200, $response->get_status() );
@@ -1010,6 +1039,7 @@ class Test_Strava_Embed extends WP_UnitTestCase {
 			),
 			$response->get_data()
 		);
+		$this->assertLessThanOrEqual( time() + 5 * MINUTE_IN_SECONDS, $expires, 'The notice should disappear soon after the activity becomes public.' );
 	}
 
 	/**

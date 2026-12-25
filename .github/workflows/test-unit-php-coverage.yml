@@ -66,8 +66,12 @@ jobs:
             - name: Run PHPUnit with coverage
               run: |
                   # Run tests and capture the merged coverage text summary
-                  # emitted by tests/php/merge-coverage.php on stdout.
-                  coverage_output=$(npm run --silent test:php:coverage)
+                  # emitted by tests/php/merge-coverage.php on stdout. The
+                  # command fails when a test does or below 100% coverage.
+                  if ! coverage_output=$(npm run --silent test:php:coverage); then
+                      echo "$coverage_output"
+                      exit 1
+                  fi
                   # Keep only the coverage report section (drop wp-env / npm noise).
                   filtered=$(echo "$coverage_output" | sed -n '/^Code Coverage Report:/,$p')
                   if [ -z "$filtered" ]; then

@@ -48,9 +48,8 @@ class Test_Plugin_Loader extends WP_UnitTestCase {
 	 */
 	public function test_init_registers_block_from_metadata(): void {
 		$registry = WP_Block_Type_Registry::get_instance();
-		if ( $registry->is_registered( 'block-for-strava/embed' ) ) {
-			$registry->unregister( 'block-for-strava/embed' );
-		}
+		$this->assertTrue( $registry->is_registered( 'block-for-strava/embed' ), 'WordPress should have registered the block while loading.' );
+		$registry->unregister( 'block-for-strava/embed' );
 
 		block_for_strava_register_block();
 
