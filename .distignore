@@ -24,4 +24,5 @@ src/
 tests/
 tsconfig.json
 vendor/
+AGENTS.md
 CLAUDE.md
