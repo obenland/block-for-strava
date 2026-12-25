@@ -115,6 +115,8 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 			[
 				'check this out https://www.strava.com/activities/123 cool right',
 			],
+			// Links separated by a line break — converting would lose one.
+			[ 'https://strava.app.link/abc<br>https://strava.app.link/def' ],
 			// Lookalike host.
 			[ 'https://evilstrava.com/activities/123' ],
 			// Anchor whose href is non-Strava — the autolinker shape matches
@@ -182,6 +184,20 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 			transformFn( {
 				content: richText(
 					'<a href="https://www.strava.com/activities/789?foo=1&amp;bar=2">https://www.strava.com/activities/789?foo=1&amp;bar=2</a>'
+				),
+			} );
+			expect( createBlock ).toHaveBeenCalledWith(
+				'block-for-strava/embed',
+				expect.objectContaining( {
+					url: 'https://www.strava.com/activities/789?foo=1&bar=2',
+				} )
+			);
+		} );
+
+		it( 'decodes HTML entities in an unlinked URL before saving', () => {
+			transformFn( {
+				content: richText(
+					'https://www.strava.com/activities/789?foo=1&amp;bar=2'
 				),
 			} );
 			expect( createBlock ).toHaveBeenCalledWith(

@@ -66,8 +66,13 @@ export function extractStravaUrl( content: unknown ): string | null {
 	if ( ! trimmed ) {
 		return null;
 	}
-	if ( STRAVA_URL_PATTERNS.some( ( re ) => re.test( trimmed ) ) ) {
-		return trimmed;
+	const bareUrl = decodeHrefEntities( trimmed );
+	// The URL patterns would accept a tag such as `<br>` as part of the URL.
+	if (
+		! trimmed.includes( '<' ) &&
+		STRAVA_URL_PATTERNS.some( ( re ) => re.test( bareUrl ) )
+	) {
+		return bareUrl;
 	}
 	const anchor = ANCHOR_ONLY_RE.exec( trimmed );
 	if ( anchor ) {
