@@ -45,32 +45,15 @@ jobs:
             - name: npm install
               run: npm ci
 
-            - name: Get installed Playwright version
-              id: playwright-version
-              run: |
-                  version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
-                  echo "version=$version" >> "$GITHUB_OUTPUT"
-
-            - name: Cache Playwright browsers
-              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-              id: playwright-cache
-              with:
-                  path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-
-            - name: Install Playwright browsers and system deps
-              if: steps.playwright-cache.outputs.cache-hit != 'true'
-              run: npm run test:e2e:install
-
-            - name: Install Playwright system deps only (cache hit)
-              if: steps.playwright-cache.outputs.cache-hit == 'true'
-              run: npx playwright install-deps chromium
-
             - name: Build plugin
               run: npm run build
 
-            - name: Start wp-env
-              run: npm run wp-env start
+            - name: Start wp-env and install the browser
+              # The runner has the system packages. Installing them again slows down the start of WordPress.
+              run: |
+                  node_modules/.bin/playwright install --only-shell chromium &
+                  npm run wp-env start
+                  wait $!
 
             - name: Run E2E tests
               run: npm run test:e2e
