@@ -51,7 +51,7 @@ npm run test:php:multisite
 
 **Short links.** `strava.app.link` URLs are resolved on the server during rendering, following redirects one hop at a time. Results are cached in a transient for a day, failures for five minutes (stored as `0`). Every hop is checked against a host allowlist and fetched with `wp_safe_remote_head()`. Keep both, because the URL comes from post content. The editor shows a notice instead of a preview for these links.
 
-**Private activities.** These only embed with a share token, which Strava includes in its share-dialog code and nowhere else. `src/snippet-transform.ts` is the only place that fills `stravaEmbedToken`. When a pasted activity URL has no token, the editor asks the REST route `block-for-strava/v1/embed-status` and shows a notice if Strava answers 403.
+**Private activities.** These only embed with a share token, which Strava includes in its share-dialog code and nowhere else. `src/snippet-transform.ts` is the only place that fills `stravaEmbedToken`. A token belongs to one activity, so the editor clears it when the URL changes to a different one. When a pasted activity URL has no token, the editor asks the REST route `block-for-strava/v1/embed-status` and shows a notice if Strava answers 403.
 
 **Ways into the block.** `src/paragraph-transform.ts` and `src/embed-transform.ts` add toolbar transforms. The latter also watches the editor and replaces `core/embed` blocks that hold a Strava URL. It leaves blocks that were there when the post loaded alone, so that opening a post doesn’t change it.
 
@@ -64,7 +64,7 @@ npm run test:php:multisite
 
 ## Must stay stable
 
-Saved posts contain the block name and its attributes: `url`, `caption`, `stravaEmbedToken` and the `stravaRoute*` options, plus `align`, `anchor` and margin from block supports. Renaming one, or removing an accepted value, breaks or changes existing embeds. The `wp-block-embed*` and `strava-embed-iframe` classes in the output are what themes can style.
+Saved posts contain the block name and its attributes: `url`, `caption`, `stravaEmbedToken` and the `stravaRoute*` options, plus `align`, `anchor` and margin from block supports. Renaming one, or removing an accepted value, breaks or changes existing embeds. Themes may style the `wp-block-embed*` and `strava-embed-iframe` classes in the output, so keep those too.
 
 ## Release and WordPress.org sync
 
