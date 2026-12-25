@@ -23,7 +23,7 @@ test.describe( 'Adding a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
@@ -86,7 +86,7 @@ test.describe( 'Adding a Strava block', () => {
 			createPost,
 			editor,
 		} ) => {
-			const postId = createPost();
+			const postId = await createPost();
 			await page.goto(
 				`/wp-admin/post.php?post=${ postId }&action=edit`
 			);
@@ -110,7 +110,7 @@ test.describe( 'Adding a Strava block', () => {
 	} ) => {
 		const src =
 			'https://strava-embeds.com/activity/333?token=NOT-A-REAL-TOKEN';
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.pasteOnFirstLine(
@@ -131,7 +131,7 @@ test.describe( 'Adding a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
@@ -159,7 +159,7 @@ test.describe( 'Adding a Strava block', () => {
 		editor,
 	} ) => {
 		const src = 'https://strava-embeds.com/segment/123';
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.canvas
@@ -192,7 +192,7 @@ test.describe( 'Adding a Strava block', () => {
 		editor,
 	} ) => {
 		const text = 'Tom & Jerry’s <b>loop</b>';
-		const postId = createPost(
+		const postId = await createPost(
 			'<!-- wp:paragraph {"align":"wide"} -->\n' +
 				'<p class="alignwide" id="our-loop"><a href="https://www.strava.com/segments/124">Tom &amp; Jerry’s &lt;b&gt;loop&lt;/b&gt;</a></p>\n' +
 				'<!-- /wp:paragraph -->'
@@ -233,7 +233,7 @@ test.describe( 'Adding a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			'<!-- wp:embed {"url":"https://www.strava.com/routes/555","align":"wide"} -->\n' +
 				'<figure class="wp-block-embed alignwide" id="old-ride"><div class="wp-block-embed__wrapper">\nhttps://www.strava.com/routes/555\n</div>' +
 				'<figcaption class="wp-element-caption">Our <em>old</em> route</figcaption></figure>\n' +
@@ -281,7 +281,7 @@ test.describe( 'Changing a Strava block', () => {
 	} ) => {
 		const src =
 			'https://strava-embeds.com/route/666?style=satellite&hideElevation=true&units=metric&fullWidth=true&terrain=3d&surfaceType=true';
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/666' } )
 		);
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
@@ -316,7 +316,7 @@ test.describe( 'Changing a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/segments/666' } )
 		);
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
@@ -336,7 +336,7 @@ test.describe( 'Changing a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/777' } )
 		);
 		const publishedCaption = page.getByRole( 'figure', {
@@ -371,7 +371,7 @@ test.describe( 'Changing a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/segments/888' } )
 		);
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
@@ -410,7 +410,7 @@ test.describe( 'Changing a Strava block', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( {
 				url: 'https://www.strava.com/activities/999',
 				stravaEmbedToken: 'NOT-A-REAL-TOKEN',
@@ -465,7 +465,7 @@ test.describe( 'Changing a Strava block', () => {
 			} )
 		);
 
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/1111' } )
 		);
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
@@ -487,7 +487,7 @@ test.describe( 'Links that need more than a link', () => {
 			'403'
 		);
 
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 		await editor.pasteOnFirstLine(
 			'https://www.strava.com/activities/1222'
@@ -510,7 +510,7 @@ test.describe( 'Links that need more than a link', () => {
 			`block_for_strava_resolved_${ md5( link ) }`,
 			`array( 'type' => 'activity', 'id' => '1333' )`
 		);
-		const postId = createPost();
+		const postId = await createPost();
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 
 		await editor.pasteOnFirstLine( link );
@@ -532,7 +532,7 @@ test.describe( 'Links that need more than a link', () => {
 		createPost,
 		editor,
 	} ) => {
-		const postId = createPost(
+		const postId = await createPost(
 			stravaBlock( { url: 'https://www.strava.com/routes/1444' } )
 		);
 		await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
@@ -562,11 +562,10 @@ test( 'the published embed can’t take over the page or see its address, and ne
 	page,
 	createPost,
 } ) => {
-	await page.goto(
-		`/?p=${ createPost(
-			stravaBlock( { url: 'https://www.strava.com/activities/1555' } )
-		) }`
+	const postId = await createPost(
+		stravaBlock( { url: 'https://www.strava.com/activities/1555' } )
 	);
+	await page.goto( `/?p=${ postId }` );
 
 	const embed = page.getByTitle( 'Strava embed' );
 	await expect( embed ).toHaveAttribute(

@@ -2,11 +2,12 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig( {
 	testDir: './tests/e2e',
-	fullyParallel: false,
+	fullyParallel: true,
 	forbidOnly: !! process.env.CI,
 	timeout: 60_000,
 	expect: { timeout: 15_000 },
-	workers: 1,
+	// Each worker has its own user and posts. More of them aren't faster on GitHub.
+	workers: 3,
 	reporter: process.env.CI
 		? [ [ 'list' ], [ 'html', { open: 'never' } ] ]
 		: 'html',
