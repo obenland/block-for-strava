@@ -26,7 +26,7 @@ import { STRAVA_URL_PATTERNS } from './strava-url-patterns';
  */
 const ANCHOR_ONLY_RE = /^<a\b[^>]*\shref="([^"]+)"[^>]*>([^<]*)<\/a>$/i;
 
-// Link text that only repeats an address, maybe without its scheme, says nothing as a caption.
+/** Link text that only repeats an address, maybe without its scheme, says nothing as a caption. */
 const ADDRESS_RE =
 	/^(?:https?:\/\/|(?:[a-z0-9-]+\.)*strava\.(?:com|app\.link)(?:[/?#]|$))\S*$/i;
 
@@ -53,8 +53,11 @@ function decodeHrefEntities( href: string ): string {
 	);
 }
 
+/** A link to an activity, route or segment. */
 interface StravaLink {
+	/** Decoded address. */
 	url: string;
+	/** Link text as HTML, unless it's only an address. */
 	caption?: string;
 }
 
@@ -133,7 +136,6 @@ addFilter(
 			isMatch: ( { content } ) => null !== extractStravaLink( content ),
 			transform: ( { content, anchor, align } ) =>
 				createBlock( 'block-for-strava/embed', {
-					url: '',
 					...extractStravaLink( content ),
 					anchor,
 					// Before WordPress 7.0, this could also be the alignment of the text.

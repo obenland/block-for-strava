@@ -282,16 +282,5 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 				{ url: 'https://www.strava.com/routes/456' }
 			);
 		} );
-
-		it( 'falls back to an empty URL if called with non-matching content', () => {
-			// Defensive branch: Gutenberg only invokes transform after isMatch
-			// returns true, so this should never happen in production. Exercise
-			// it anyway so the fallback can't silently emit `null` as a URL.
-			transformFn( { content: richText( 'not a strava url at all' ) } );
-			expect( createBlock ).toHaveBeenCalledWith(
-				'block-for-strava/embed',
-				expect.objectContaining( { url: '' } )
-			);
-		} );
 	} );
 } );
