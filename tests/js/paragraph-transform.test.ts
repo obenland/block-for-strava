@@ -10,6 +10,7 @@
 import { beforeAll, beforeEach, describe, expect, it, type Mock } from 'vitest';
 import { applyFilters } from '@wordpress/hooks';
 import { createBlock } from '@wordpress/blocks';
+import { RichTextData } from '@wordpress/rich-text';
 
 import '../../src/paragraph-transform';
 
@@ -34,6 +35,9 @@ function runFilter(
 		name
 	) as ParagraphSettings;
 }
+
+// The editor hands over a paragraph's content as this object, not as a string.
+const richText = ( html: string ) => RichTextData.fromHTMLString( html );
 
 describe( 'core/paragraph → block-for-strava/embed transform', () => {
 	it( 'leaves non-paragraph block settings untouched', () => {
@@ -96,7 +100,7 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 				'<a href="https://www.strava.com/activities/123">https://www.strava.com/activities/123</a>',
 			],
 		] )( 'matches Strava URL: %s', ( content ) => {
-			expect( isMatch( { content } ) ).toBe( true );
+			expect( isMatch( { content: richText( content ) } ) ).toBe( true );
 		} );
 
 		it.each( [
@@ -117,13 +121,7 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 			// but the URL doesn't, so we should refuse.
 			[ '<a href="https://example.com/foo">https://example.com/foo</a>' ],
 		] )( 'rejects non-Strava-URL content: %s', ( content ) => {
-			expect( isMatch( { content } ) ).toBe( false );
-		} );
-
-		it( 'rejects non-string content (RichText fallback)', () => {
-			expect( isMatch( { content: 123 } ) ).toBe( false );
-			expect( isMatch( { content: undefined } ) ).toBe( false );
-			expect( isMatch( { content: null } ) ).toBe( false );
+			expect( isMatch( { content: richText( content ) } ) ).toBe( false );
 		} );
 	} );
 
@@ -150,7 +148,9 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 
 		it( 'creates a block-for-strava/embed block with the URL', () => {
 			transformFn( {
-				content: 'https://www.strava.com/activities/18233733854',
+				content: richText(
+					'https://www.strava.com/activities/18233733854'
+				),
 			} );
 			expect( createBlock ).toHaveBeenCalledWith(
 				'block-for-strava/embed',
@@ -162,8 +162,9 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 
 		it( 'unwraps anchor markup before storing the URL', () => {
 			transformFn( {
-				content:
-					'<a href="https://www.strava.com/routes/456">https://www.strava.com/routes/456</a>',
+				content: richText(
+					'<a href="https://www.strava.com/routes/456">https://www.strava.com/routes/456</a>'
+				),
 			} );
 			expect( createBlock ).toHaveBeenCalledWith(
 				'block-for-strava/embed',
@@ -179,8 +180,9 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 			// ampersands. Storing the encoded form would persist a URL
 			// that doesn't match what the user actually pasted.
 			transformFn( {
-				content:
-					'<a href="https://www.strava.com/activities/789?foo=1&amp;bar=2">https://www.strava.com/activities/789?foo=1&amp;bar=2</a>',
+				content: richText(
+					'<a href="https://www.strava.com/activities/789?foo=1&amp;bar=2">https://www.strava.com/activities/789?foo=1&amp;bar=2</a>'
+				),
 			} );
 			expect( createBlock ).toHaveBeenCalledWith(
 				'block-for-strava/embed',
@@ -194,7 +196,7 @@ describe( 'core/paragraph → block-for-strava/embed transform', () => {
 			// Defensive branch: Gutenberg only invokes transform after isMatch
 			// returns true, so this should never happen in production. Exercise
 			// it anyway so the fallback can't silently emit `null` as a URL.
-			transformFn( { content: 'not a strava url at all' } );
+			transformFn( { content: richText( 'not a strava url at all' ) } );
 			expect( createBlock ).toHaveBeenCalledWith(
 				'block-for-strava/embed',
 				expect.objectContaining( { url: '' } )
