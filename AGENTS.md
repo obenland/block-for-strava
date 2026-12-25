@@ -10,7 +10,7 @@ The default branch is `trunk`. `README.md` is also the WordPress.org readme, so 
 
 ## Commands
 
-Use the Node version in `.nvmrc` (22). npm warns that `package.json` asks for 24 or later; ignore it, because Node 24.16.0 broke `wp-env start`.
+Use the Node version in `.nvmrc` (26).
 
 ```bash
 composer install
